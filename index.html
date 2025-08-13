@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 CaptionGenie - AI Caption Generator</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons for UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Using a common font */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Subtle gradient for a more professional and realistic feel */
+            background-color: #f8fafc; /* Fallback color */
+            background-image: url("bg.png"); /* bg-slate-50 to bg-slate-100 */
+            /* background-image: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); bg-slate-50 to bg-slate-100 */
+        }
+        /* For custom gradient on Instagram card */
+        .bg-instagram-gradient {
+            background-image: linear-gradient(to bottom right, #833ab4, #fd1d1d, #fcb045);
+        }
+        /* Adding a text gradient to the main title for a professional touch */
+        .text-gradient {
+            background-image: linear-gradient(45deg, #e56b46, #ed3a6dc8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-900 flex flex-col min-h-screen">
+
+    <div class="flex-grow container mx-auto px-4 py-8 md:py-12">
+        <!-- Header Section -->
+        <header class="w-full text-center py-6 md:py-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gradient">
+                🔥 CaptionGenie
+            </h1>
+            <p class="text-lg md:text-xl text-black-500 mt-2">
+                Upload a photo, get AI-powered captions instantly!
+            </p>
+        </header>
+
+        <main class="mt-8 md:mt-12 flex flex-col items-center">
+            <!-- Image Uploader -->
+            <div class="w-full max-w-lg mx-auto">
+                <label for="image-upload" id="image-uploader-label" class="relative block w-full h-64 md:h-80 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:border-indigo-500 transition-colors duration-300 bg-white/60 backdrop-blur-sm shadow-md flex items-center justify-center text-center p-4">
+                    <div id="upload-prompt" class="flex flex-col items-center text-gray-500">
+                        <i data-lucide="image" class="w-16 h-16 mb-2 text-gray-400"></i>
+                        <span class="font-semibold">Click to upload an image</span>
+                        <span class="text-sm text-gray-400">PNG, JPG, WEBP</span>
+                    </div>
+                    <img id="image-preview" src="" alt="Preview" class="hidden max-h-full max-w-full object-contain rounded-lg" />
+                    <input id="image-upload" type="file" accept="image/*" class="sr-only" />
+                </label>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generate-btn" class="hidden mt-8 px-8 py-4 bg-indigo-600 text-white font-bold text-lg rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 transform hover:scale-105 transition-all duration-300 disabled:bg-indigo-300 disabled:cursor-not-allowed disabled:scale-100 flex items-center">
+                <span id="generate-btn-text">✨ Generate Captions</span>
+                <span id="generate-btn-loader" class="hidden">
+                    <i data-lucide="loader-2" class="w-6 h-6 mr-3 animate-spin"></i>
+                    Generating...
+                </span>
+            </button>
+
+            <!-- Results Section -->
+            <div id="results-container" class="w-full max-w-6xl mx-auto mt-12">
+                <!-- Loading, Error, and Caption cards will be injected here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- New, more detailed Footer -->
+    <footer class="bg-white/50 backdrop-blur-sm border-t border-gray-200/80 mt-16 w-full">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex flex-col items-center text-center">
+                <h2 class="text-2xl font-bold text-gray-800">CaptionGenie</h2>
+                <p class="text-gray-500 mt-2">AI-Powered Social Media Captions</p>
+                <div class="flex space-x-4 mt-4">
+                    <a href="https://github.com/nitinyadav2188" class="text-gray-500 hover:text-indigo-600" aria-label="GitHub">
+                        <i data-lucide="github" class="w-6 h-6"></i>
+                    </a>
+                    <a href="https://x.com/NITINYADAV2188" class="text-gray-500 hover:text-indigo-600" aria-label="Twitter">
+                        <i data-lucide="twitter" class="w-6 h-6"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/nitin-yadav-681850299" class="text-gray-500 hover:text-indigo-600" aria-label="LinkedIn">
+                        <i data-lucide="linkedin" class="w-6 h-6"></i>
+                    </a>
+                </div>
+            </div>
+            <hr class="my-6 border-gray-200" />
+            <div class="text-center text-gray-500">
+                <p>&copy; 2025 CaptionGenie. All Rights Reserved.</p>
+                <p class="text-sm mt-1">Powered by <b>Nitin Yadav</b>. Built with ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // --- DOM Element References ---
+        const imageUploadInput = document.getElementById('image-upload');
+        const imageUploaderLabel = document.getElementById('image-uploader-label');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const imagePreview = document.getElementById('image-preview');
+        const generateBtn = document.getElementById('generate-btn');
+        const generateBtnText = document.getElementById('generate-btn-text');
+        const generateBtnLoader = document.getElementById('generate-btn-loader');
+        const resultsContainer = document.getElementById('results-container');
+
+        // --- State Variable ---
+        let imageBase64 = null;
+
+        // --- Helper function to call Gemini API ---
+        const callGeminiAPI = async (imageData, prompt) => {
+            // API Key has been added here
+            const apiKey = "AIzaSyBdhnbuDvWJ87xAMQDGKyUsoXdzhG7gZi4";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: "image/jpeg", data: imageData } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            linkedin: { type: "OBJECT", properties: { caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } } },
+                            instagram: { type: "OBJECT", properties: { caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } } },
+                            twitter: { type: "OBJECT", properties: { caption: { type: "STRING" }, hashtags: { type: "ARRAY", items: { type: "STRING" } } } }
+                        }
+                    }
+                }
+            };
+
+            // Exponential backoff for retries
+            let response;
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break; // Success
+                } catch (error) { /* Network or other fetch error */ }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            
+            if (!response || !response.ok) {
+                throw new Error("Failed to get a response from the API after multiple retries.");
+            }
+
+            const result = await response.json();
+            if (result.candidates?.[0]?.content?.parts?.[0]) {
+                return JSON.parse(result.candidates[0].content.parts[0].text);
+            } else {
+                console.error("API response was empty or malformed", result);
+                throw new Error("Failed to generate captions. The API returned an unexpected response.");
+            }
+        };
+
+        // --- UI Rendering Functions ---
+
+        const showLoading = () => {
+            resultsContainer.innerHTML = `
+                <div class="text-center p-10">
+                    <i data-lucide="loader-2" class="w-12 h-12 mx-auto animate-spin text-indigo-600"></i>
+                    <p class="mt-4 text-lg text-gray-600">Generating witty and wonderful words...</p>
+                </div>`;
+            lucide.createIcons(); // Re-render icons
+        };
+
+        const showError = (message) => {
+            resultsContainer.innerHTML = `
+                <div class="text-center p-10 bg-red-50 border border-red-200 rounded-lg">
+                    <h3 class="text-xl font-semibold text-red-700">Oops! Something went wrong.</h3>
+                    <p class="mt-2 text-red-600">${message}</p>
+                </div>`;
+        };
+        
+        const createCaptionCardHTML = (id, icon, title, caption, hashtags, bgColor) => {
+            const fullText = `${caption}\n\n${hashtags.join(' ')}`;
+            return `
+                <div class="w-full ${bgColor} text-white rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="${icon}" class="w-8 h-8 text-white"></i>
+                            <h3 class="text-2xl font-bold">${title}</h3>
+                        </div>
+                        <button onclick="handleCopy(this, '${btoa(unescape(encodeURIComponent(fullText)))}')" class="p-2 rounded-full bg-white/30 hover:bg-white/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-white" aria-label="Copy ${title} caption">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-sm uppercase tracking-wider text-white/80 mb-2 flex items-center"><i data-lucide="file-text" class="w-4 h-4 mr-2"></i>Caption</h4>
+                            <p class="text-base">${caption}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sm uppercase tracking-wider text-white/80 mb-2 flex items-center"><i data-lucide="hash" class="w-4 h-4 mr-2"></i>Hashtags</h4>
+                            <p class="text-sm opacity-90">${hashtags.join(' ')}</p>
+                        </div>
+                    </div>
+                </div>`;
+        };
+
+        const renderResults = (results) => {
+            resultsContainer.innerHTML = `
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Your AI-Generated Captions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    ${createCaptionCardHTML('linkedin', 'linkedin', 'LinkedIn', results.linkedin.caption, results.linkedin.hashtags, 'bg-blue-700')}
+                    ${createCaptionCardHTML('instagram', 'instagram', 'Instagram', results.instagram.caption, results.instagram.hashtags, 'bg-instagram-gradient')}
+                    ${createCaptionCardHTML('twitter', 'twitter', 'Twitter (X)', results.twitter.caption, results.twitter.hashtags, 'bg-gray-800')}
+                </div>`;
+            lucide.createIcons(); // Re-render icons
+        };
+        
+        // --- Event Handlers ---
+
+        imageUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    imageBase64 = reader.result.split(',')[1]; // Get base64 part
+                    imagePreview.src = reader.result;
+                    imagePreview.classList.remove('hidden');
+                    uploadPrompt.classList.add('hidden');
+                    generateBtn.classList.remove('hidden');
+                    resultsContainer.innerHTML = ''; // Clear previous results
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        generateBtn.addEventListener('click', async () => {
+            if (!imageBase64) {
+                showError('Please upload an image first.');
+                return;
+            }
+            
+            // Update button state to loading
+            generateBtn.disabled = true;
+            generateBtnText.classList.add('hidden');
+            generateBtnLoader.classList.remove('hidden');
+            lucide.createIcons();
+            
+            showLoading();
+
+            const prompt = `Analyze this image and generate one caption for each platform: LinkedIn, Instagram, and Twitter (X).
+            - For LinkedIn, the tone should be professional and insightful.
+            - For Instagram, make it engaging, creative, and add a personal touch.
+            - For Twitter, keep it short, witty, and under 280 characters.
+            For each platform, also provide a list of 5-10 relevant hashtags.`;
+
+            try {
+                const apiResponse = await callGeminiAPI(imageBase64, prompt);
+                renderResults(apiResponse);
+            } catch (err) {
+                console.error(err);
+                showError(err.message || 'An unknown error occurred.');
+            } finally {
+                // Restore button state
+                generateBtn.disabled = false;
+                generateBtnText.classList.remove('hidden');
+                generateBtnLoader.classList.add('hidden');
+            }
+        });
+        
+        // --- Utility Functions ---
+        
+        // Using btoa to pass text to avoid issues with quotes in the string
+        window.handleCopy = (button, base64Text) => {
+            const text = decodeURIComponent(escape(atob(base64Text)));
+            const originalIcon = button.innerHTML;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                button.innerHTML = '<span class="text-xs">Copied!</span>';
+                setTimeout(() => {
+                    button.innerHTML = originalIcon;
+                    lucide.createIcons(); // Restore icon
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                button.innerHTML = '<span class="text-xs">Copied!</span>';
+                setTimeout(() => {
+                    button.innerHTML = originalIcon;
+                    lucide.createIcons();
+                }, 2000);
+            });
+        };
+
+        // --- Initial Render ---
+        lucide.createIcons();
+
+    </script>
+</body>
+</html>
